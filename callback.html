@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>autovid - authorization callback</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1.25rem;line-height:1.6;color:#111}
+    code{display:block;background:#f2f2f2;padding:1rem;border-radius:8px;word-break:break-all;font-size:1rem;margin:1rem 0}
+    .ok{color:#0a7a34}.err{color:#a11616}
+  </style>
+</head>
+<body>
+  <h1>Authorization callback</h1>
+  <p id="status">Reading parameters…</p>
+  <pre id="out"></pre>
+  <p>Copy the value next to <code>code=</code> and run:</p>
+  <code>python scripts\tiktok_token.py --code "&lt;code&gt;" --redirect-uri &lt;this page's URL&gt;</code>
+  <p><small>This page stores nothing and sends nothing. The code is single-use and expires quickly.</small></p>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var code = q.get("code");
+      var err = q.get("error");
+      var state = q.get("state");
+      var status = document.getElementById("status");
+      var out = document.getElementById("out");
+      if (err) {
+        status.className = "err";
+        status.textContent = "TikTok returned an error: " + err + (q.get("error_description") ? " (" + q.get("error_description") + ")" : "");
+        return;
+      }
+      if (!code) {
+        status.className = "err";
+        status.textContent = "No code in the URL. Start again from the authorize link.";
+        return;
+      }
+      status.className = "ok";
+      status.textContent = "Authorization code received.";
+      out.textContent = "code=" + code + "\nstate=" + (state || "(none)");
+    })();
+  </script>
+</body>
+</html>
